@@ -1,0 +1,1083 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive market research presentation comparing Smart Glasses, Magnesium and Retinol search opportunity in India.">
+  <title>India Search Opportunity — Interactive Market Research</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f4f7fb;
+      --muted: #9aa8bc;
+      --soft: #cbd5e1;
+      --bg: #071018;
+      --panel: rgba(16, 29, 43, .72);
+      --panel-solid: #0f1e2c;
+      --line: rgba(255, 255, 255, .12);
+      --line-strong: rgba(255, 255, 255, .22);
+      --violet: #a78bfa;
+      --cyan: #55dff7;
+      --lime: #bbf451;
+      --orange: #ff9d4d;
+      --smart: #5ba6ff;
+      --magnesium: #7ee7bd;
+      --retinol: #ff7fa5;
+      --scene-hue: 195;
+      --mx: 50vw;
+      --my: 50vh;
+      --radius: 28px;
+      --shadow: 0 28px 90px rgba(0, 0, 0, .32);
+      --ease: cubic-bezier(.2, .75, .2, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-snap-type: y proximity; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(900px 650px at 10% 20%, hsla(var(--scene-hue), 85%, 50%, .12), transparent 62%),
+        radial-gradient(760px 620px at 92% 75%, hsla(calc(var(--scene-hue) + 72), 85%, 55%, .10), transparent 58%),
+        var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      transition: background 900ms var(--ease), color 400ms ease;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 54px 54px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.85), transparent 90%);
+      z-index: -2;
+    }
+
+    body.light {
+      color-scheme: light;
+      --ink: #102033;
+      --muted: #627085;
+      --soft: #36455a;
+      --bg: #edf3f8;
+      --panel: rgba(255, 255, 255, .78);
+      --panel-solid: #ffffff;
+      --line: rgba(15, 32, 51, .11);
+      --line-strong: rgba(15, 32, 51, .20);
+      --shadow: 0 28px 90px rgba(41, 65, 84, .16);
+    }
+
+    button, a { font: inherit; }
+    button { color: inherit; }
+    a { color: inherit; }
+    ::selection { background: rgba(85, 223, 247, .28); }
+
+    .progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      z-index: 100;
+      background: rgba(255,255,255,.05);
+    }
+
+    .progress > span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--violet), var(--retinol));
+      box-shadow: 0 0 18px rgba(85,223,247,.55);
+      transition: width 90ms linear;
+    }
+
+    .spotlight {
+      position: fixed;
+      width: 560px;
+      height: 560px;
+      left: calc(var(--mx) - 280px);
+      top: calc(var(--my) - 280px);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: -1;
+      background: radial-gradient(circle, hsla(var(--scene-hue), 95%, 68%, .08), transparent 66%);
+      transition: opacity 300ms ease;
+    }
+
+    .topbar {
+      position: fixed;
+      z-index: 70;
+      top: 20px;
+      left: 50%;
+      width: min(1160px, calc(100% - 130px));
+      height: 56px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 0 12px 0 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--panel-solid) 72%, transparent);
+      backdrop-filter: blur(22px) saturate(140%);
+      box-shadow: 0 12px 46px rgba(0,0,0,.16);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background:
+        radial-gradient(circle at 35% 32%, #fff 0 4%, transparent 5%),
+        conic-gradient(from 180deg, var(--cyan), var(--violet), var(--retinol), var(--cyan));
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.25), 0 0 24px rgba(85,223,247,.24);
+    }
+    .brand-copy { min-width: 0; }
+    .brand-copy strong { display: block; font-size: .86rem; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-copy span { display: block; color: var(--muted); font-size: .68rem; white-space: nowrap; }
+    .top-actions { display: flex; gap: 8px; }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: rgba(255,255,255,.035);
+      cursor: pointer;
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    }
+    .icon-btn:hover { transform: translateY(-2px); border-color: var(--line-strong); background: rgba(255,255,255,.08); }
+    .icon-btn svg { width: 17px; height: 17px; }
+
+    .nav-rail {
+      position: fixed;
+      z-index: 75;
+      left: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 9px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--panel-solid) 68%, transparent);
+      backdrop-filter: blur(18px);
+    }
+
+    .nav-dot {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--muted);
+      font-size: .66rem;
+      font-weight: 760;
+      letter-spacing: .04em;
+      cursor: pointer;
+      transition: color 220ms ease, background 220ms ease, transform 220ms ease;
+    }
+    .nav-dot::after {
+      content: attr(data-label);
+      position: absolute;
+      left: 46px;
+      top: 50%;
+      transform: translate(-6px, -50%);
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: var(--ink);
+      background: var(--panel-solid);
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: var(--shadow);
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+    .nav-dot:hover::after, .nav-dot:focus-visible::after { opacity: 1; transform: translate(0, -50%); }
+    .nav-dot.active { color: #061018; background: linear-gradient(135deg, var(--cyan), var(--lime)); transform: scale(1.04); }
+
+    .scene {
+      position: relative;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 112px clamp(28px, 6vw, 96px) 72px clamp(82px, 8vw, 132px);
+      scroll-snap-align: start;
+      scroll-margin-top: 0;
+      isolation: isolate;
+    }
+
+    .scene::after {
+      content: attr(data-index);
+      position: absolute;
+      right: clamp(22px, 4vw, 64px);
+      bottom: 22px;
+      z-index: -1;
+      color: rgba(255,255,255,.03);
+      font-size: clamp(7rem, 17vw, 16rem);
+      font-weight: 850;
+      line-height: .75;
+      letter-spacing: -.08em;
+      pointer-events: none;
+    }
+    body.light .scene::after { color: rgba(15,32,51,.035); }
+
+    .inner { width: min(1220px, 100%); margin: 0 auto; }
+    .section-head { max-width: 780px; margin-bottom: clamp(28px, 4vw, 48px); }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      color: var(--cyan);
+      font-size: .72rem;
+      font-weight: 780;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 28px; height: 1px; background: currentColor; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { text-wrap: balance; }
+    h1 {
+      margin-bottom: 22px;
+      font-size: clamp(3.6rem, 8vw, 7.9rem);
+      line-height: .92;
+      letter-spacing: -.065em;
+      font-weight: 800;
+    }
+    h2 { margin-bottom: 16px; font-size: clamp(2.15rem, 4.6vw, 4.7rem); line-height: .98; letter-spacing: -.045em; }
+    h3 { margin-bottom: 10px; font-size: 1.15rem; letter-spacing: -.02em; }
+    .lede { max-width: 720px; color: var(--soft); font-size: clamp(1rem, 1.45vw, 1.25rem); }
+    .gradient-text { color: transparent; background: linear-gradient(90deg, var(--ink), var(--cyan) 45%, var(--violet)); background-clip: text; -webkit-background-clip: text; }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(145deg, rgba(255,255,255,.045), transparent 52%), var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px) saturate(120%);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(34px) scale(.985);
+      transition: opacity 760ms var(--ease), transform 760ms var(--ease);
+      transition-delay: var(--delay, 0ms);
+    }
+    .scene.is-visible .reveal { opacity: 1; transform: none; }
+
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(360px, .92fr); gap: clamp(36px, 7vw, 100px); align-items: center; }
+    .hero-kicker { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--soft);
+      background: rgba(255,255,255,.035);
+      font-size: .78rem;
+    }
+    .chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px currentColor; }
+    .hero-byline { display: flex; flex-wrap: wrap; gap: 20px 34px; margin-top: 36px; color: var(--muted); font-size: .78rem; }
+    .hero-byline strong { display: block; margin-bottom: 2px; color: var(--ink); font-size: .85rem; }
+
+    .orbit-wrap { position: relative; min-height: 540px; display: grid; place-items: center; }
+    .orbit {
+      position: relative;
+      width: min(440px, 82vw);
+      aspect-ratio: 1;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: radial-gradient(circle at center, rgba(85,223,247,.12), transparent 48%);
+      box-shadow: inset 0 0 80px rgba(85,223,247,.04), 0 0 90px rgba(85,223,247,.06);
+      animation: breathe 7s ease-in-out infinite;
+    }
+    .orbit::before, .orbit::after { content: ""; position: absolute; border: 1px dashed var(--line); border-radius: 50%; inset: 14%; }
+    .orbit::after { inset: 30%; border-style: solid; }
+    .orbit-core {
+      position: absolute;
+      inset: 36%;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(145deg, rgba(255,255,255,.14), rgba(255,255,255,.03));
+      box-shadow: 0 0 44px rgba(167,139,250,.20);
+      text-align: center;
+    }
+    .orbit-core strong { display: block; font-size: 2rem; letter-spacing: -.06em; }
+    .orbit-core span { color: var(--muted); font-size: .68rem; text-transform: uppercase; letter-spacing: .12em; }
+    .orbit-node {
+      position: absolute;
+      width: 128px;
+      padding: 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--panel-solid) 86%, transparent);
+      box-shadow: var(--shadow);
+    }
+    .orbit-node strong { display: block; margin-bottom: 3px; font-size: .9rem; }
+    .orbit-node span { color: var(--muted); font-size: .72rem; }
+    .orbit-node.smart { left: -4%; top: 25%; border-color: color-mix(in srgb, var(--smart) 48%, transparent); }
+    .orbit-node.magnesium { right: -5%; top: 19%; border-color: color-mix(in srgb, var(--magnesium) 48%, transparent); }
+    .orbit-node.retinol { right: 7%; bottom: 2%; border-color: color-mix(in srgb, var(--retinol) 48%, transparent); }
+    @keyframes breathe { 50% { transform: scale(1.025) rotate(.6deg); } }
+
+    .scroll-cue { position: absolute; left: 50%; bottom: 25px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; }
+    .scroll-cue b { width: 21px; height: 34px; border: 1px solid var(--line-strong); border-radius: 13px; position: relative; }
+    .scroll-cue b::after { content: ""; position: absolute; width: 3px; height: 6px; border-radius: 9px; top: 7px; left: 8px; background: var(--cyan); animation: scrollDrop 1.8s ease-in-out infinite; }
+    @keyframes scrollDrop { 0% { transform: translateY(0); opacity: 0; } 30% { opacity: 1; } 80% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
+
+    .brief-grid { display: grid; grid-template-columns: minmax(280px, .8fr) minmax(0, 1.2fr); gap: 28px; }
+    .objective-card { padding: clamp(24px, 3vw, 40px); }
+    .objective-card blockquote { margin: 0; font-size: clamp(1.28rem, 2.1vw, 2rem); line-height: 1.27; letter-spacing: -.025em; }
+    .facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 30px; }
+    .fact { padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.025); }
+    .fact span { display: block; color: var(--muted); font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; }
+    .fact strong { display: block; margin-top: 4px; font-size: .88rem; }
+    .phase-shell { padding: 18px; }
+    .phase-tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin-bottom: 20px; }
+    .phase-tab, .pill-tab {
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 10px 12px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 180ms ease;
+    }
+    .phase-tab:hover, .pill-tab:hover { color: var(--ink); border-color: var(--line-strong); }
+    .phase-tab.active, .pill-tab.active { color: #071018; border-color: transparent; background: linear-gradient(135deg, var(--cyan), var(--lime)); box-shadow: 0 9px 24px rgba(85,223,247,.14); }
+    .phase-detail { min-height: 270px; padding: clamp(24px, 3vw, 38px); border: 1px solid var(--line); border-radius: 22px; background: rgba(255,255,255,.025); }
+    .phase-number { color: var(--violet); font-size: 4rem; font-weight: 820; line-height: 1; letter-spacing: -.07em; }
+    .phase-detail h3 { margin-top: 14px; font-size: 1.7rem; }
+    .phase-detail p { color: var(--soft); }
+    .assessment-tag { display: inline-flex; margin-top: 14px; padding: 8px 12px; border-radius: 999px; background: rgba(167,139,250,.12); color: #c9b9ff; font-size: .76rem; }
+
+    .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: stretch; }
+    .rank-card { position: relative; overflow: hidden; min-height: 390px; padding: 26px; display: flex; flex-direction: column; }
+    .rank-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--keyword-color); }
+    .rank-card.winner { transform: translateY(-12px); border-color: color-mix(in srgb, var(--magnesium) 38%, transparent); }
+    .rank-top { display: flex; justify-content: space-between; gap: 14px; align-items: start; }
+    .rank-badge { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--line); border-radius: 15px; color: var(--keyword-color); font-weight: 820; }
+    .score-ring { --score: 50; width: 106px; aspect-ratio: 1; padding: 8px; border-radius: 50%; background: conic-gradient(var(--keyword-color) calc(var(--score) * 1%), rgba(255,255,255,.07) 0); }
+    .score-ring > span { width: 100%; height: 100%; display: grid; place-items: center; border-radius: inherit; background: var(--panel-solid); font-weight: 800; font-size: 1.5rem; }
+    .rank-card h3 { margin-top: 25px; font-size: 1.65rem; }
+    .rank-card p { color: var(--muted); font-size: .9rem; }
+    .rank-card .decision { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--line); color: var(--keyword-color); font-size: .83rem; font-weight: 720; }
+    .recommendation-band { margin-top: 22px; padding: 22px 26px; display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+    .recommendation-band .signal { width: 43px; height: 43px; display: grid; place-items: center; border-radius: 14px; background: rgba(187,244,81,.12); color: var(--lime); font-weight: 900; }
+    .recommendation-band p { margin: 0; color: var(--soft); }
+
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+    .tab-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill-tab { padding: 9px 14px; border-radius: 999px; font-size: .8rem; }
+    .pill-tab.active[data-key="smart"] { background: var(--smart); }
+    .pill-tab.active[data-key="magnesium"] { background: var(--magnesium); }
+    .pill-tab.active[data-key="retinol"] { background: var(--retinol); }
+
+    .trend-shell { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 18px; }
+    .chart-panel { position: relative; padding: 18px 18px 12px; overflow: hidden; }
+    .chart-panel svg { display: block; width: 100%; height: auto; min-height: 360px; overflow: visible; touch-action: none; }
+    .chart-title-row { display: flex; justify-content: space-between; align-items: end; gap: 20px; padding: 6px 8px 0; }
+    .chart-title-row h3 { margin: 0; font-size: 1.15rem; }
+    .chart-title-row span { color: var(--muted); font-size: .74rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px; }
+    .legend-btn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--soft); font-size: .72rem; cursor: pointer; }
+    .legend-btn i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+    .legend-btn[aria-pressed="false"] { opacity: .38; }
+    .chart-tooltip { position: absolute; z-index: 3; min-width: 175px; padding: 12px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--panel-solid); box-shadow: var(--shadow); pointer-events: none; opacity: 0; transform: translate(10px, -50%); transition: opacity 120ms ease; font-size: .74rem; }
+    .chart-tooltip.visible { opacity: 1; }
+    .chart-tooltip strong { display: block; margin-bottom: 6px; }
+    .tip-row { display: flex; justify-content: space-between; gap: 16px; margin-top: 3px; color: var(--muted); }
+    .tip-row b { color: var(--ink); }
+    .metric-stack { display: grid; gap: 12px; }
+    .metric-card { padding: 18px; min-height: 106px; }
+    .metric-card .metric-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .metric-card .metric-head strong { font-size: .82rem; }
+    .metric-card .metric-head i { width: 8px; height: 8px; border-radius: 50%; background: var(--keyword-color); }
+    .metric-card .metric-value { margin-top: 12px; font-size: 1.7rem; line-height: 1; font-weight: 820; letter-spacing: -.05em; }
+    .metric-card .metric-meta { margin-top: 8px; color: var(--muted); font-size: .7rem; }
+
+    .query-layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 18px; }
+    .signal-panel { padding: 24px; align-self: start; position: sticky; top: 94px; }
+    .signal-figure { margin: 20px 0; font-size: 3.6rem; line-height: .9; font-weight: 850; letter-spacing: -.07em; color: var(--query-color); }
+    .signal-figure span { display: block; margin-top: 9px; color: var(--muted); font-size: .72rem; line-height: 1.4; letter-spacing: .04em; text-transform: uppercase; }
+    .signal-panel p { color: var(--soft); font-size: .88rem; }
+    .signal-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 18px; }
+    .signal-stats div { padding: 12px; border: 1px solid var(--line); border-radius: 14px; }
+    .signal-stats span { color: var(--muted); font-size: .68rem; }
+    .signal-stats strong { display: block; margin-top: 3px; }
+    .queries-wrap { min-width: 0; }
+    .queries-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .query-card { position: relative; overflow: hidden; padding: 15px 16px; min-height: 104px; }
+    .query-card::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; transform-origin: left; transform: scaleX(var(--interest)); background: var(--query-color); opacity: .8; }
+    .query-card-top { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: .68rem; }
+    .query-card h3 { margin: 10px 0 7px; font-size: .98rem; }
+    .query-intent { color: var(--muted); font-size: .7rem; }
+    .change { color: var(--query-color); font-weight: 750; }
+    .growth-strip { display: flex; gap: 10px; overflow-x: auto; padding: 14px 2px 6px; scrollbar-width: thin; }
+    .growth-card { flex: 0 0 min(280px, 78vw); padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.02); }
+    .growth-card span { color: var(--muted); font-size: .68rem; }
+    .growth-card strong { display: block; margin: 6px 0; }
+    .growth-card b { color: var(--query-color); font-size: .78rem; }
+
+    .model-grid { display: grid; grid-template-columns: minmax(320px, .85fr) minmax(0, 1.15fr); gap: 18px; }
+    .criteria-panel, .score-panel { padding: 24px; }
+    .criteria-list { display: grid; gap: 9px; margin-top: 18px; }
+    .criterion { padding: 13px 14px; border: 1px solid var(--line); border-radius: 15px; background: rgba(255,255,255,.018); cursor: default; }
+    .criterion-top { display: flex; justify-content: space-between; gap: 14px; }
+    .criterion-top strong { font-size: .86rem; }
+    .criterion-top span { color: var(--cyan); font-size: .78rem; font-weight: 760; }
+    .criterion p { margin: 7px 0 0; color: var(--muted); font-size: .74rem; }
+    .criterion:hover { border-color: var(--line-strong); transform: translateX(3px); transition: 180ms ease; }
+    .score-bars { display: grid; gap: 24px; margin-top: 24px; }
+    .score-row-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 9px; }
+    .score-row-head strong { color: var(--keyword-color); }
+    .score-row-head b { font-size: 1.6rem; line-height: 1; letter-spacing: -.05em; }
+    .stack { height: 18px; display: flex; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.05); }
+    .stack span { position: relative; height: 100%; width: calc(var(--value) * 1%); background: var(--segment); transition: filter 180ms ease, transform 180ms ease; }
+    .stack span:hover { filter: brightness(1.25); transform: scaleY(1.18); }
+    .stack span::after { content: attr(data-tip); position: fixed; display: none; }
+    .stack-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; color: var(--muted); font-size: .68rem; }
+    .stack-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .stack-legend i { width: 8px; height: 8px; border-radius: 2px; background: var(--segment); }
+    .model-note { margin-top: 20px; padding: 14px 16px; border-left: 2px solid var(--orange); background: rgba(255,157,77,.07); color: var(--soft); font-size: .78rem; }
+
+    .trade-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .trade-card { position: relative; overflow: hidden; padding: 24px; min-height: 410px; }
+    .trade-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--keyword-color); }
+    .trade-card h3 { margin: 10px 0 20px; font-size: 1.45rem; }
+    .trade-block { padding: 14px 0; border-top: 1px solid var(--line); }
+    .trade-block:first-of-type { border-top: 0; }
+    .trade-label { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; color: var(--muted); font-size: .68rem; font-weight: 780; letter-spacing: .1em; text-transform: uppercase; }
+    .trade-label i { width: 8px; height: 8px; border-radius: 50%; }
+    .trade-block p { margin: 0; color: var(--soft); font-size: .83rem; }
+    .trade-block.decision p { color: var(--ink); font-weight: 650; }
+
+    .strategy-shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 18px; }
+    .strategy-tabs { display: grid; gap: 10px; align-content: start; }
+    .strategy-tab { padding: 16px; text-align: left; border: 1px solid var(--line); border-radius: 17px; background: rgba(255,255,255,.02); color: var(--muted); cursor: pointer; transition: 180ms ease; }
+    .strategy-tab span { display: block; color: inherit; font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; }
+    .strategy-tab strong { display: block; margin-top: 4px; color: var(--ink); }
+    .strategy-tab.active { transform: translateX(8px); border-color: var(--keyword-color); background: color-mix(in srgb, var(--keyword-color) 10%, transparent); }
+    .strategy-detail { padding: clamp(26px, 4vw, 44px); min-height: 470px; }
+    .strategy-head { display: flex; justify-content: space-between; gap: 20px; align-items: start; }
+    .role-pill { padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--keyword-color) 45%, transparent); border-radius: 999px; color: var(--keyword-color); font-size: .72rem; }
+    .strategy-detail h3 { font-size: clamp(1.7rem, 3vw, 2.7rem); }
+    .opportunity { margin: 16px 0 28px; color: var(--soft); font-size: 1.05rem; }
+    .strategy-columns { display: grid; grid-template-columns: 1.15fr .85fr; gap: 14px; }
+    .strategy-box { padding: 18px; border: 1px solid var(--line); border-radius: 17px; background: rgba(255,255,255,.02); }
+    .strategy-box span { display: block; margin-bottom: 7px; color: var(--muted); font-size: .68rem; font-weight: 780; letter-spacing: .1em; text-transform: uppercase; }
+    .strategy-box p { margin: 0; color: var(--soft); font-size: .82rem; }
+    .go-signal { grid-column: 1 / -1; border-color: color-mix(in srgb, var(--keyword-color) 30%, transparent); }
+
+    .roadmap-line { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .roadmap-line::before { content: ""; position: absolute; top: 31px; left: 15%; right: 15%; height: 1px; background: linear-gradient(90deg, var(--cyan), var(--violet), var(--retinol)); opacity: .6; z-index: -1; }
+    .road-card { padding: 24px; min-height: 410px; }
+    .road-number { width: 62px; height: 62px; display: grid; place-items: center; margin-bottom: 22px; border: 1px solid var(--line-strong); border-radius: 20px; background: var(--panel-solid); color: var(--phase-color); font-weight: 840; }
+    .road-card h3 { font-size: 1.35rem; }
+    .road-card > p { color: var(--muted); font-size: .82rem; }
+    .road-actions { display: grid; gap: 8px; margin-top: 18px; }
+    .road-action { padding: 11px 12px; border: 1px solid var(--line); border-radius: 13px; background: rgba(255,255,255,.018); }
+    .road-action strong { display: block; font-size: .74rem; color: var(--keyword-color); }
+    .road-action span { display: block; margin-top: 4px; color: var(--soft); font-size: .72rem; }
+    .checkpoint { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--ink); font-size: .78rem; font-weight: 650; }
+
+    .method-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 18px; }
+    .process-card, .limits-card { padding: 28px; }
+    .process-card p { color: var(--soft); white-space: pre-line; font-size: .86rem; }
+    .principle { margin-top: 18px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.02); }
+    .principle span { color: var(--cyan); font-size: .68rem; text-transform: uppercase; letter-spacing: .12em; }
+    .principle p { margin: 7px 0 0; color: var(--soft); font-size: .82rem; }
+    .limit-list { display: grid; gap: 10px; margin-top: 18px; }
+    .limit { display: grid; grid-template-columns: 32px 1fr; gap: 12px; padding: 13px; border: 1px solid var(--line); border-radius: 14px; }
+    .limit b { color: var(--orange); }
+    .limit p { margin: 0; color: var(--soft); font-size: .78rem; }
+    .evidence-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-top: 18px; }
+    .evidence-item { padding: 12px; border: 1px solid var(--line); border-radius: 14px; }
+    .evidence-item strong { display: block; color: var(--violet); font-size: .76rem; }
+    .evidence-item p { margin: 5px 0 0; color: var(--muted); font-size: .7rem; }
+
+    .close-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, .8fr); gap: 42px; align-items: center; }
+    .close-grid h2 { font-size: clamp(3rem, 6.6vw, 6.6rem); }
+    .close-copy { color: var(--soft); font-size: 1.03rem; }
+    .postures { display: grid; gap: 12px; }
+    .posture { display: grid; grid-template-columns: 54px 1fr; gap: 14px; align-items: center; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+    .posture .rank { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 16px; color: #071018; background: var(--keyword-color); font-weight: 850; }
+    .posture strong { display: block; }
+    .posture span { color: var(--muted); font-size: .76rem; }
+    .source-note { margin-top: 30px; color: var(--muted); font-size: .68rem; }
+
+    .skip-link { position: fixed; left: 12px; top: -80px; z-index: 120; padding: 10px 14px; background: var(--panel-solid); border-radius: 10px; }
+    .skip-link:focus { top: 12px; }
+
+    @media (max-width: 1050px) {
+      .hero-grid, .brief-grid, .method-grid, .close-grid { grid-template-columns: 1fr; }
+      .orbit-wrap { min-height: 460px; }
+      .podium, .trade-grid, .roadmap-line { grid-template-columns: 1fr; }
+      .rank-card.winner { transform: none; }
+      .roadmap-line::before { top: 34px; bottom: 34px; left: 31px; right: auto; width: 1px; height: auto; }
+      .trend-shell { grid-template-columns: 1fr; }
+      .metric-stack { grid-template-columns: repeat(3, 1fr); }
+      .query-layout, .model-grid, .strategy-shell { grid-template-columns: 1fr; }
+      .signal-panel { position: static; }
+      .strategy-tabs { grid-template-columns: repeat(3, 1fr); }
+      .strategy-tab.active { transform: translateY(-4px); }
+    }
+
+    @media (max-width: 720px) {
+      .topbar { top: 10px; width: calc(100% - 20px); }
+      .brand-copy span { display: none; }
+      .nav-rail { left: 50%; top: auto; bottom: 10px; transform: translateX(-50%); flex-direction: row; gap: 3px; max-width: calc(100% - 20px); overflow-x: auto; }
+      .nav-dot { flex: 0 0 29px; width: 29px; height: 29px; border-radius: 9px; }
+      .nav-dot::after { display: none; }
+      .scene { padding: 96px 18px 82px; min-height: auto; }
+      #cover { min-height: 100svh; }
+      .scene::after { display: none; }
+      .orbit-wrap { min-height: 390px; }
+      .orbit-node { width: 116px; }
+      .orbit-node.smart { left: -2%; }
+      .orbit-node.magnesium { right: -2%; }
+      .phase-tabs { grid-template-columns: repeat(3, 1fr); }
+      .facts, .queries-grid, .strategy-columns, .evidence-grid { grid-template-columns: 1fr; }
+      .metric-stack { grid-template-columns: 1fr; }
+      .strategy-tabs { grid-template-columns: 1fr; }
+      .strategy-tab.active { transform: translateX(5px); }
+      .recommendation-band { grid-template-columns: 1fr; }
+      .scroll-cue { display: none; }
+      h1 { font-size: clamp(3.2rem, 18vw, 5.2rem); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+
+    @media print {
+      :root { color-scheme: light; --ink: #102033; --muted: #536176; --soft: #26384b; --bg: #fff; --panel: #fff; --panel-solid: #fff; --line: rgba(15,32,51,.16); }
+      body { background: #fff; }
+      .topbar, .nav-rail, .progress, .spotlight, .scroll-cue { display: none !important; }
+      .scene { min-height: 100vh; padding: 42px; break-after: page; }
+      .panel { box-shadow: none; backdrop-filter: none; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#decision">Skip to recommendation</a>
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+  <div class="spotlight" aria-hidden="true"></div>
+
+  <header class="topbar" aria-label="Presentation toolbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div class="brand-copy">
+        <strong>India Search Opportunity</strong>
+        <span>Akkshhej Rawatt · Market Research Project</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle light and dark theme" title="Toggle theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/><circle cx="12" cy="12" r="4"/></svg>
+      </button>
+      <button class="icon-btn" id="fullscreenToggle" aria-label="Toggle fullscreen presentation" title="Fullscreen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="nav-rail" aria-label="Presentation sections">
+    <button class="nav-dot active" data-target="cover" data-label="Opening" aria-label="Opening">01</button>
+    <button class="nav-dot" data-target="brief" data-label="Research brief" aria-label="Research brief">02</button>
+    <button class="nav-dot" data-target="decision" data-label="Decision" aria-label="Decision at a glance">03</button>
+    <button class="nav-dot" data-target="evidence" data-label="Trend evidence" aria-label="Trend evidence">04</button>
+    <button class="nav-dot" data-target="queries" data-label="Query insights" aria-label="Query insights">05</button>
+    <button class="nav-dot" data-target="model" data-label="Decision model" aria-label="Decision model">06</button>
+    <button class="nav-dot" data-target="tradeoffs" data-label="Trade-offs" aria-label="Trade-offs">07</button>
+    <button class="nav-dot" data-target="strategy" data-label="Keyword strategy" aria-label="Keyword strategy">08</button>
+    <button class="nav-dot" data-target="roadmap" data-label="90-day roadmap" aria-label="90-day roadmap">09</button>
+    <button class="nav-dot" data-target="method" data-label="Method & limits" aria-label="Method and limitations">10</button>
+    <button class="nav-dot" data-target="close" data-label="Conclusion" aria-label="Conclusion">11</button>
+  </nav>
+
+  <main id="deck">
+    <section class="scene" id="cover" data-index="01" data-hue="195">
+      <div class="inner hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow reveal">Market research · India</div>
+          <h1 class="reveal gradient-text" style="--delay: 80ms">Search<br>opportunity.</h1>
+          <p class="lede reveal" style="--delay: 150ms">A cross-channel decision story across Smart Glasses, Magnesium and Retinol—built from one year of Google Trends evidence.</p>
+          <div class="hero-kicker reveal" style="--delay: 220ms">
+            <span class="chip"><i></i> 53 weeks</span>
+            <span class="chip"><i></i> 3 channels</span>
+            <span class="chip"><i></i> 3 keyword markets</span>
+          </div>
+          <div class="hero-byline reveal" style="--delay: 300ms">
+            <div><strong>Akkshhej Rawatt</strong><span>Student ID 590016585</span></div>
+            <div><strong>Prof. Dr. Kunal Sharma</strong><span>Course Supervisor</span></div>
+            <div><strong>10 Aug 2025 — 09 Aug 2026</strong><span>Evidence period</span></div>
+          </div>
+        </div>
+        <div class="orbit-wrap reveal" style="--delay: 180ms" aria-label="Three keyword opportunity map">
+          <div class="orbit">
+            <div class="orbit-core"><div><strong>INDIA</strong><span>search signal</span></div></div>
+            <div class="orbit-node smart"><strong>Smart Glasses</strong><span>Emerging curiosity</span></div>
+            <div class="orbit-node magnesium"><strong>Magnesium</strong><span>Priority demand</span></div>
+            <div class="orbit-node retinol"><strong>Retinol</strong><span>Selective growth</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="scroll-cue"><b></b><span>Scroll to explore</span></div>
+    </section>
+
+    <section class="scene" id="brief" data-index="02" data-hue="176">
+      <div class="inner">
+        <div class="section-head">
+          <div class="eyebrow reveal">01 · Research design</div>
+          <h2 class="reveal" style="--delay: 70ms">A decision-led brief, not a data dump.</h2>
+          <p class="lede reveal" style="--delay: 140ms">The project moves from evidence preparation to a transparent commercial posture—without treating relative search interest as sales.</p>
+        </div>
+        <div class="brief-grid">
+          <article class="panel objective-card reveal">
+            <div class="eyebrow">Objective</div>
+            <blockquote id="objectiveText"></blockquote>
+            <div class="facts">
+              <div class="fact"><span>Geography</span><strong>India</strong></div>
+              <div class="fact"><span>Period</span><strong>12 months</strong></div>
+              <div class="fact"><span>Channels</span><strong>Web · Image · YouTube</strong></div>
+              <div class="fact"><span>Unit</span><strong>Relative interest index</strong></div>
+            </div>
+          </article>
+          <article class="panel phase-shell reveal" style="--delay: 120ms">
+            <div class="phase-tabs" id="phaseTabs" role="tablist" aria-label="Research phases"></div>
+            <div class="phase-detail" id="phaseDetail" role="tabpanel" aria-live="polite"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="decision" data-index="03" data-hue="150">
+      <div class="inner">
+        <div class="section-head">
+          <div class="eyebrow reveal">02 · Executive decision</div>
+          <h2 class="reveal" style="--delay: 70ms">One winner. Three distinct postures.</h2>
+          <p class="lede reveal" style="--delay: 140ms">The highest-quality near-term opportunity combines sustained demand, positive momentum and cross-channel breadth—not the loudest breakout term.</p>
+        </div>
+        <div class="podium" id="decisionPodium"></div>
+        <article class="panel recommendation-band reveal" style="--delay: 260ms">
+          <div class="signal">→</div>
+          <div><h3>Final recommendation</h3><p id="finalRecommendation"></p></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="scene" id="evidence" data-index="04" data-hue="205">
+      <div class="inner">
+        <div class="section-head">
+          <div class="eyebrow reveal">03 · Trend evidence</div>
+          <h2 class="reveal" style="--delay: 70ms">The weekly signal changes by channel.</h2>
+          <p class="lede reveal" style="--delay: 140ms">Switch search modes to see why Magnesium wins broadly, Retinol leans into video and visual discovery, and Smart Glasses remains event-sensitive.</p>
+        </div>
+        <div class="toolbar reveal">
+          <div class="tab-row" id="channelTabs" role="tablist" aria-label="Select search channel">
+            <button class="pill-tab active" data-channel="web" role="tab" aria-selected="true">Web Search</button>
+            <button class="pill-tab" data-channel="image" role="tab" aria-selected="false">Image Search</button>
+            <button class="pill-tab" data-channel="youtube" role="tab" aria-selected="false">YouTube Search</button>
+          </div>
+          <div class="legend" id="trendLegend" aria-label="Toggle keyword lines"></div>
+        </div>
+        <div class="trend-shell">
+          <article class="panel chart-panel reveal" style="--delay: 100ms">
+            <div class="chart-title-row"><h3 id="chartTitle">Web Search · weekly interest</h3><span>Relative Google Trends index · 0–100</span></div>
+            <svg id="trendChart" viewBox="0 0 1000 430" role="img" aria-label="Interactive weekly search interest line chart"></svg>
+            <div class="chart-tooltip" id="chartTooltip"></div>
+          </article>
+          <aside class="metric-stack" id="trendMetrics" aria-live="polite"></aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="queries" data-index="05" data-hue="274">
+      <div class="inner">
+        <div class="section-head">
+          <div class="eyebrow reveal">04 · Search-intent insights</div>
+          <h2 class="reveal" style="--delay: 70ms">What people search reveals the market posture.</h2>
+          <p class="lede reveal" style="--delay: 140ms">Explore current queries and rising signals by keyword and channel. Breakouts are treated as clues—not proof of mass demand.</p>
+        </div>
+        <div class="toolbar reveal">
+          <div class="tab-row" id="queryKeywordTabs" role="tablist" aria-label="Select keyword"></div>
+          <div class="tab-row" id="queryChannelTabs" role="tablist" aria-label="Filter query channel">
+            <button class="pill-tab active" data-query-channel="All">All channels</button>
+            <button class="pill-tab" data-query-channel="Web">Web</button>
+            <button class="pill-tab" data-query-channel="Image">Image</button>
+            <button class="pill-tab" data-query-channel="YouTube">YouTube</button>
+          </div>
+        </div>
+        <div class="query-layout">
+          <aside class="panel signal-panel reveal" id="querySignal"></aside>
+          <div class="queries-wrap reveal" style="--delay: 100ms">
+            <div class="queries-grid" id="queryGrid"></div>
+            <div class="growth-strip" id="growthStrip" aria-label="Highest-growth query highlights"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="model" data-index="06" data-hue="249">
+      <div class="inner">
+        <div class="section-head">
+          <div class="eyebrow reveal">05 · Decision framework</div>
+          <h2 class="reveal" style="--delay: 70ms">Transparent weighting prevents “highest spike wins.”</h2>
+          <p class="lede reveal" style="--delay: 140ms">Five criteria convert demand, momentum, intent, breadth and stability into a comparable score out of 100.</p>
+        </div>
+        <div class="model-grid">
+          <article class="panel criteria-panel reveal">
+            <h3>Weighted criteria</h3>
+            <div class="criteria-list" id="criteriaList"></div>
+          </article>
+          <article class="panel score-panel reveal" style="--delay: 120ms">
+            <h3>Contribution to final score</h3>
+            <div class="score-bars" id="scoreBars"></div>
+            <div class="stack-legend" id="stackLegend"></div>
+            <div class="model-note">Momentum is capped at ±100% per channel before averaging, so a tiny starting base cannot dominate the result. Scores are decision aids, not forecasts of revenue.</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="tradeoffs" data-index="07" data-hue="24">
+      <div class="inner">
+        <div class="section-head">
+          <div class="eyebrow reveal">06 · Decision quality</div>
+          <h2 class="reveal" style="--delay: 70ms">The trade-offs behind each recommendation.</h2>
+          <p class="lede reveal" style="--delay: 140ms">A strong decision makes the evidence for, the evidence against and the action threshold visible at the same time.</p>
+        </div>
+        <div class="trade-grid" id="tradeGrid"></div>
+      </div>
+    </section>
+
+    <section class="scene" id="strategy" data-index="08" data-hue="164">
+      <div class="inner">
+        <div class="section-head">
+          <div class="eyebrow reveal">07 · Keyword strategy</div>
+          <h2 class="reveal" style="--delay: 70ms">Different evidence calls for different action.</h2>
+          <p class="lede reveal" style="--delay: 140ms">Choose a keyword to reveal the opportunity, recommended actions, success measures and go/no-go signal.</p>
+        </div>
+        <div class="strategy-shell">
+          <div class="strategy-tabs reveal" id="strategyTabs" role="tablist" aria-label="Keyword strategies"></div>
+          <article class="panel strategy-detail reveal" id="strategyDetail" role="tabpanel" aria-live="polite" style="--delay: 100ms"></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="roadmap" data-index="09" data-hue="283">
+      <div class="inner">
+        <div class="section-head">
+          <div class="eyebrow reveal">08 · Market validation plan</div>
+          <h2 class="reveal" style="--delay: 70ms">From intent to evidence in 90 days.</h2>
+          <p class="lede reveal" style="--delay: 140ms">The roadmap adds conversion evidence to search demand before any scale decision is made.</p>
+        </div>
+        <div class="roadmap-line" id="roadmapLine"></div>
+      </div>
+    </section>
+
+    <section class="scene" id="method" data-index="10" data-hue="16">
+      <div class="inner">
+        <div class="section-head">
+          <div class="eyebrow reveal">09 · Method, process & limits</div>
+          <h2 class="reveal" style="--delay: 70ms">Evidence with boundaries is more credible.</h2>
+          <p class="lede reveal" style="--delay: 140ms">This analysis explains what the supplied search data can support—and what must still be validated commercially.</p>
+        </div>
+        <div class="method-grid">
+          <article class="panel process-card reveal">
+            <h3>What happened here?</h3>
+            <p id="processNarrative"></p>
+            <div class="principle"><span>Decision principle</span><p id="decisionPrinciple"></p></div>
+            <div class="principle"><span>Evidence principle</span><p id="evidencePrinciple"></p></div>
+          </article>
+          <article class="panel limits-card reveal" style="--delay: 100ms">
+            <h3>Critical limitations</h3>
+            <div class="limit-list" id="limitationsList"></div>
+            <h3 style="margin-top: 24px">Evidence that would improve the decision</h3>
+            <div class="evidence-grid" id="additionalEvidence"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="close" data-index="11" data-hue="148">
+      <div class="inner close-grid">
+        <div>
+          <div class="eyebrow reveal">Final conclusion</div>
+          <h2 class="reveal gradient-text" style="--delay: 70ms">Prioritize.<br>Differentiate.<br>Observe.</h2>
+          <p class="close-copy reveal" id="conclusionText" style="--delay: 140ms"></p>
+          <div class="hero-byline reveal" style="--delay: 210ms">
+            <div><strong>Akkshhej Rawatt</strong><span>BBA Digital Business · Semester 5</span></div>
+            <div><strong>India · 53 weeks</strong><span>Google Trends evidence</span></div>
+          </div>
+          <p class="source-note reveal" id="sourceNote" style="--delay: 260ms"></p>
+        </div>
+        <div class="postures reveal" id="postures" style="--delay: 120ms"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DATA = {"meta":{"title":"India Search Opportunity","subtitle":"Smart Glasses · Magnesium · Retinol","period":"10 Aug 2025 — 09 Aug 2026","geography":"India","channels":["Web Search","Image Search","YouTube Search"],"submittedBy":"Akkshhej Rawatt","studentId":"590016585","supervisor":"Prof. Dr. Kunal Sharma","program":"BBA Digital Business · Semester 5","objective":"Compare demand, momentum and search intent for Smart Glasses, Magnesium and Retinol in India, then decide where near-term market attention is most justified.","evidencePrinciple":"Use only the supplied workbook for quantitative claims. Google Trends values are relative search-interest indices, not sales or market-size figures.","decisionPrinciple":"Favor broad, sustained and cross-channel demand while explicitly penalizing volatility, low-base spikes and weak channel breadth.","processNarrative":"With the assistance of AI, guided by my own vision and understanding, I was able to structure the flow of this project and eventually refine and polish the final outcome. As a beginner in Data Analytics, I am becoming familiar with working with raw or “dump” data and transforming it into a clear, meaningful, and presentable final form.\n\nI began by defining the project objective and data scope, followed by presenting the three keyword trend charts. I then analysed what the numbers indicated for each keyword and used the top and rising queries as supporting evidence to understand search intent and market behaviour. After that, I developed a decision matrix to compare the three keywords based on their overall performance, momentum, and market potential.\n\nThe final analysis showed that Magnesium represents the strongest near-term opportunity because of its more consistent and sustained interest. Retinol also remains an attractive opportunity, although it appears to be more selective and dependent on specific consumer interests and content categories. Smart Glasses, while showing strong growth in certain searches, is better considered an emerging or watchlist opportunity because its overall demand is still developing.\n\nRather than focusing only on the final ranking, I also considered the trade-offs between current demand, growth momentum, stability, search intent, and future market potential. This helped me make the final decision based on both the available evidence and the quality of the analysis.","source":"User-supplied Google Trends workbook for India. No external market-size or sales data added."},"phases":[{"number":1,"title":"Brief & objective","description":"Project objective, scope, three selected keywords and evidence rules.","assessment":"Sets up the research"},{"number":2,"title":"Evidence preparation","description":"Past-year India trend data checked across Web, Image and YouTube Search.","assessment":"Evidence quality and comparability."},{"number":3,"title":"Analysis","description":"Average interest, momentum, peaks, volatility and query behavior.","assessment":"Evidence + analysis."},{"number":4,"title":"Decision quality","description":"Weighted decision framework and transparent trade-offs.","assessment":"Decision quality + trade-offs."},{"number":5,"title":"Keyword conclusions","description":"One conclusion for Smart Glasses, Magnesium and Retinol.","assessment":"One keyword per category; 5 marks each."},{"number":6,"title":"Action plan","description":"Prioritized recommendations, tests and monitoring plan.","assessment":"Turns evidence into a decision."}],"decisions":{"smart":{"keyword":"Smart Glasses","interpretation":"Current demand is low and uneven. Image interest accelerates from a very small base, while YouTube weakens in the recent period. Rising queries are highly event/brand-driven, signaling curiosity more than proven mass demand.","decision":"Pilot / Watchlist","priority":"Emerging","overallAvg":8.138364779874214,"demand":12.485526823620225,"momentum":63.75224709919921,"query":100,"breadth":33.33333333333333,"stability":100,"final":50.30799616306688,"rank":3},"magnesium":{"keyword":"Magnesium","interpretation":"Strongest broad-based demand across all three channels. Web and YouTube levels are high, Image interest is meaningful, and recent-period momentum is positive in every channel. Query intent clusters around glycinate, supplements and use cases.","decision":"Invest / Validate commercial offer","priority":"High","overallAvg":65.18238993710692,"demand":100,"momentum":63.94100792060797,"query":18.542182694800264,"breadth":100,"stability":100,"final":78.76657938437202,"rank":1},"retinol":{"keyword":"Retinol","interpretation":"Strong YouTube-led awareness and accelerating Image Search, but broad Web interest is flatter and recent YouTube momentum is softer. Query intent is product- and education-heavy (cream, serum, review, usage).","decision":"Selective growth / Differentiate","priority":"Medium-High","overallAvg":38.23899371069182,"demand":58.66460825935932,"momentum":63.70959224223861,"query":53.044193261584574,"breadth":100,"stability":100,"final":69.4166399405731,"rank":2}},"channelsByKeyword":{"smart":[{"channel":"Web","average":5.150943396226415,"first13":4.461538461538462,"recent13":5.076923076923077,"momentum":0.13793103448275845,"minimum":3,"maximum":9,"peakDate":"2025-09-14","peakIndex":9,"note":"Stable to modestly positive recent momentum."},{"channel":"Image","average":6.584905660377358,"first13":1.1538461538461537,"recent13":12.538461538461538,"momentum":9.866666666666667,"minimum":0,"maximum":26,"peakDate":"2026-03-08","peakIndex":26,"note":"Very high recent growth; interpret carefully because the early-period base was low."},{"channel":"YouTube","average":12.679245283018869,"first13":16.23076923076923,"recent13":11.153846153846153,"momentum":-0.3127962085308057,"minimum":8,"maximum":30,"peakDate":"2025-09-14","peakIndex":30,"note":"Recent-period interest is softer than the first 13 weeks."}],"magnesium":[{"channel":"Web","average":79.41509433962264,"first13":68.38461538461539,"recent13":82.6923076923077,"momentum":0.20922384701912256,"minimum":56,"maximum":100,"peakDate":"2026-02-22","peakIndex":100,"note":"Positive recent momentum supports strengthening interest."},{"channel":"Image","average":41.679245283018865,"first13":28.153846153846153,"recent13":42.84615384615385,"momentum":0.5218579234972678,"minimum":22,"maximum":100,"peakDate":"2026-04-19","peakIndex":100,"note":"Positive recent momentum supports strengthening interest."},{"channel":"YouTube","average":74.45283018867924,"first13":70.07692307692308,"recent13":77.46153846153847,"momentum":0.10537870472008781,"minimum":62,"maximum":100,"peakDate":"2026-02-01","peakIndex":100,"note":"Stable to modestly positive recent momentum."}],"retinol":[{"channel":"Web","average":26.77358490566038,"first13":24.846153846153847,"recent13":24.384615384615383,"momentum":-0.018575851393188958,"minimum":22,"maximum":37,"peakDate":"2025-11-23","peakIndex":37,"note":"Recent-period interest is softer than the first 13 weeks."},{"channel":"Image","average":18.150943396226417,"first13":8,"recent13":25.46153846153846,"momentum":2.1826923076923075,"minimum":6,"maximum":50,"peakDate":"2026-04-19","peakIndex":50,"note":"Very high recent growth; interpret carefully because the early-period base was low."},{"channel":"YouTube","average":69.79245283018868,"first13":72.15384615384616,"recent13":60.69230769230769,"momentum":-0.15884861407249473,"minimum":56,"maximum":96,"peakDate":"2025-11-16","peakIndex":96,"note":"Recent-period interest is softer than the first 13 weeks."}]},"trends":{"web":[{"date":"2025-08-10","smart":4,"magnesium":71,"retinol":26},{"date":"2025-08-17","smart":4,"magnesium":70,"retinol":25},{"date":"2025-08-24","smart":4,"magnesium":73,"retinol":24},{"date":"2025-08-31","smart":4,"magnesium":66,"retinol":25},{"date":"2025-09-07","smart":3,"magnesium":74,"retinol":25},{"date":"2025-09-14","smart":9,"magnesium":68,"retinol":22},{"date":"2025-09-21","smart":4,"magnesium":63,"retinol":23},{"date":"2025-09-28","smart":4,"magnesium":56,"retinol":23},{"date":"2025-10-05","smart":4,"magnesium":68,"retinol":24},{"date":"2025-10-12","smart":4,"magnesium":65,"retinol":23},{"date":"2025-10-19","smart":3,"magnesium":60,"retinol":22},{"date":"2025-10-26","smart":4,"magnesium":73,"retinol":29},{"date":"2025-11-02","smart":7,"magnesium":82,"retinol":32},{"date":"2025-11-09","smart":7,"magnesium":83,"retinol":32},{"date":"2025-11-16","smart":7,"magnesium":80,"retinol":35},{"date":"2025-11-23","smart":8,"magnesium":83,"retinol":37},{"date":"2025-11-30","smart":8,"magnesium":91,"retinol":36},{"date":"2025-12-07","smart":7,"magnesium":88,"retinol":34},{"date":"2025-12-14","smart":6,"magnesium":72,"retinol":28},{"date":"2025-12-21","smart":7,"magnesium":72,"retinol":27},{"date":"2025-12-28","smart":6,"magnesium":71,"retinol":30},{"date":"2026-01-04","smart":5,"magnesium":84,"retinol":28},{"date":"2026-01-11","smart":6,"magnesium":78,"retinol":26},{"date":"2026-01-18","smart":5,"magnesium":85,"retinol":29},{"date":"2026-01-25","smart":6,"magnesium":84,"retinol":32},{"date":"2026-02-01","smart":5,"magnesium":88,"retinol":27},{"date":"2026-02-08","smart":5,"magnesium":95,"retinol":30},{"date":"2026-02-15","smart":5,"magnesium":88,"retinol":28},{"date":"2026-02-22","smart":5,"magnesium":100,"retinol":29},{"date":"2026-03-01","smart":5,"magnesium":84,"retinol":29},{"date":"2026-03-08","smart":5,"magnesium":94,"retinol":29},{"date":"2026-03-15","smart":4,"magnesium":83,"retinol":26},{"date":"2026-03-22","smart":4,"magnesium":78,"retinol":27},{"date":"2026-03-29","smart":5,"magnesium":84,"retinol":29},{"date":"2026-04-05","smart":4,"magnesium":86,"retinol":30},{"date":"2026-04-12","smart":5,"magnesium":82,"retinol":26},{"date":"2026-04-19","smart":5,"magnesium":75,"retinol":24},{"date":"2026-04-26","smart":4,"magnesium":79,"retinol":24},{"date":"2026-05-03","smart":5,"magnesium":77,"retinol":22},{"date":"2026-05-10","smart":5,"magnesium":81,"retinol":25},{"date":"2026-05-17","smart":7,"magnesium":84,"retinol":24},{"date":"2026-05-24","smart":6,"magnesium":82,"retinol":25},{"date":"2026-05-31","smart":6,"magnesium":85,"retinol":27},{"date":"2026-06-07","smart":6,"magnesium":80,"retinol":25},{"date":"2026-06-14","smart":5,"magnesium":77,"retinol":24},{"date":"2026-06-21","smart":6,"magnesium":80,"retinol":24},{"date":"2026-06-28","smart":6,"magnesium":87,"retinol":25},{"date":"2026-07-05","smart":5,"magnesium":85,"retinol":24},{"date":"2026-07-12","smart":4,"magnesium":87,"retinol":25},{"date":"2026-07-19","smart":4,"magnesium":77,"retinol":23},{"date":"2026-07-26","smart":4,"magnesium":79,"retinol":24},{"date":"2026-08-02","smart":3,"magnesium":88,"retinol":24},{"date":"2026-08-09","smart":4,"magnesium":84,"retinol":23}],"image":[{"date":"2025-08-10","smart":0,"magnesium":29,"retinol":8},{"date":"2025-08-17","smart":0,"magnesium":33,"retinol":10},{"date":"2025-08-24","smart":2,"magnesium":30,"retinol":8},{"date":"2025-08-31","smart":2,"magnesium":28,"retinol":8},{"date":"2025-09-07","smart":1,"magnesium":33,"retinol":8},{"date":"2025-09-14","smart":2,"magnesium":30,"retinol":10},{"date":"2025-09-21","smart":2,"magnesium":28,"retinol":7},{"date":"2025-09-28","smart":0,"magnesium":25,"retinol":8},{"date":"2025-10-05","smart":2,"magnesium":28,"retinol":7},{"date":"2025-10-12","smart":2,"magnesium":26,"retinol":7},{"date":"2025-10-19","smart":0,"magnesium":22,"retinol":6},{"date":"2025-10-26","smart":0,"magnesium":28,"retinol":8},{"date":"2025-11-02","smart":2,"magnesium":26,"retinol":9},{"date":"2025-11-09","smart":0,"magnesium":26,"retinol":7},{"date":"2025-11-16","smart":2,"magnesium":31,"retinol":9},{"date":"2025-11-23","smart":0,"magnesium":26,"retinol":6},{"date":"2025-11-30","smart":0,"magnesium":25,"retinol":8},{"date":"2025-12-07","smart":2,"magnesium":27,"retinol":9},{"date":"2025-12-14","smart":0,"magnesium":28,"retinol":7},{"date":"2025-12-21","smart":0,"magnesium":26,"retinol":8},{"date":"2025-12-28","smart":0,"magnesium":26,"retinol":6},{"date":"2026-01-04","smart":0,"magnesium":28,"retinol":8},{"date":"2026-01-11","smart":0,"magnesium":27,"retinol":7},{"date":"2026-01-18","smart":0,"magnesium":29,"retinol":10},{"date":"2026-01-25","smart":2,"magnesium":31,"retinol":9},{"date":"2026-02-01","smart":2,"magnesium":35,"retinol":10},{"date":"2026-02-08","smart":0,"magnesium":29,"retinol":7},{"date":"2026-02-15","smart":0,"magnesium":27,"retinol":9},{"date":"2026-02-22","smart":5,"magnesium":41,"retinol":16},{"date":"2026-03-01","smart":24,"magnesium":78,"retinol":40},{"date":"2026-03-08","smart":26,"magnesium":84,"retinol":39},{"date":"2026-03-15","smart":14,"magnesium":67,"retinol":34},{"date":"2026-03-22","smart":10,"magnesium":71,"retinol":35},{"date":"2026-03-29","smart":17,"magnesium":93,"retinol":48},{"date":"2026-04-05","smart":13,"magnesium":80,"retinol":37},{"date":"2026-04-12","smart":15,"magnesium":95,"retinol":45},{"date":"2026-04-19","smart":17,"magnesium":100,"retinol":50},{"date":"2026-04-26","smart":6,"magnesium":52,"retinol":22},{"date":"2026-05-03","smart":5,"magnesium":47,"retinol":19},{"date":"2026-05-10","smart":11,"magnesium":57,"retinol":22},{"date":"2026-05-17","smart":25,"magnesium":74,"retinol":36},{"date":"2026-05-24","smart":23,"magnesium":66,"retinol":38},{"date":"2026-05-31","smart":10,"magnesium":37,"retinol":22},{"date":"2026-06-07","smart":15,"magnesium":42,"retinol":24},{"date":"2026-06-14","smart":13,"magnesium":39,"retinol":25},{"date":"2026-06-21","smart":16,"magnesium":40,"retinol":25},{"date":"2026-06-28","smart":11,"magnesium":39,"retinol":25},{"date":"2026-07-05","smart":13,"magnesium":42,"retinol":24},{"date":"2026-07-12","smart":13,"magnesium":43,"retinol":33},{"date":"2026-07-19","smart":14,"magnesium":43,"retinol":31},{"date":"2026-07-26","smart":6,"magnesium":32,"retinol":17},{"date":"2026-08-02","smart":2,"magnesium":29,"retinol":12},{"date":"2026-08-09","smart":2,"magnesium":31,"retinol":19}],"youtube":[{"date":"2025-08-10","smart":14,"magnesium":68,"retinol":68},{"date":"2025-08-17","smart":15,"magnesium":74,"retinol":77},{"date":"2025-08-24","smart":14,"magnesium":67,"retinol":66},{"date":"2025-08-31","smart":16,"magnesium":68,"retinol":66},{"date":"2025-09-07","smart":15,"magnesium":77,"retinol":68},{"date":"2025-09-14","smart":30,"magnesium":81,"retinol":77},{"date":"2025-09-21","smart":17,"magnesium":66,"retinol":71},{"date":"2025-09-28","smart":15,"magnesium":64,"retinol":69},{"date":"2025-10-05","smart":15,"magnesium":71,"retinol":78},{"date":"2025-10-12","smart":14,"magnesium":68,"retinol":69},{"date":"2025-10-19","smart":14,"magnesium":62,"retinol":64},{"date":"2025-10-26","smart":15,"magnesium":72,"retinol":82},{"date":"2025-11-02","smart":17,"magnesium":73,"retinol":83},{"date":"2025-11-09","smart":16,"magnesium":68,"retinol":87},{"date":"2025-11-16","smart":16,"magnesium":76,"retinol":96},{"date":"2025-11-23","smart":15,"magnesium":84,"retinol":92},{"date":"2025-11-30","smart":15,"magnesium":77,"retinol":88},{"date":"2025-12-07","smart":14,"magnesium":76,"retinol":94},{"date":"2025-12-14","smart":12,"magnesium":73,"retinol":83},{"date":"2025-12-21","smart":13,"magnesium":75,"retinol":66},{"date":"2025-12-28","smart":14,"magnesium":74,"retinol":66},{"date":"2026-01-04","smart":13,"magnesium":76,"retinol":76},{"date":"2026-01-11","smart":12,"magnesium":75,"retinol":68},{"date":"2026-01-18","smart":13,"magnesium":85,"retinol":75},{"date":"2026-01-25","smart":12,"magnesium":84,"retinol":77},{"date":"2026-02-01","smart":11,"magnesium":100,"retinol":82},{"date":"2026-02-08","smart":9,"magnesium":91,"retinol":85},{"date":"2026-02-15","smart":13,"magnesium":73,"retinol":74},{"date":"2026-02-22","smart":12,"magnesium":76,"retinol":71},{"date":"2026-03-01","smart":9,"magnesium":63,"retinol":63},{"date":"2026-03-08","smart":11,"magnesium":74,"retinol":73},{"date":"2026-03-15","smart":8,"magnesium":64,"retinol":60},{"date":"2026-03-22","smart":8,"magnesium":67,"retinol":63},{"date":"2026-03-29","smart":9,"magnesium":66,"retinol":65},{"date":"2026-04-05","smart":9,"magnesium":75,"retinol":68},{"date":"2026-04-12","smart":11,"magnesium":75,"retinol":67},{"date":"2026-04-19","smart":11,"magnesium":66,"retinol":62},{"date":"2026-04-26","smart":9,"magnesium":73,"retinol":56},{"date":"2026-05-03","smart":10,"magnesium":69,"retinol":57},{"date":"2026-05-10","smart":11,"magnesium":73,"retinol":58},{"date":"2026-05-17","smart":12,"magnesium":72,"retinol":56},{"date":"2026-05-24","smart":10,"magnesium":65,"retinol":56},{"date":"2026-05-31","smart":10,"magnesium":73,"retinol":63},{"date":"2026-06-07","smart":11,"magnesium":70,"retinol":66},{"date":"2026-06-14","smart":11,"magnesium":73,"retinol":61},{"date":"2026-06-21","smart":11,"magnesium":78,"retinol":62},{"date":"2026-06-28","smart":11,"magnesium":75,"retinol":59},{"date":"2026-07-05","smart":9,"magnesium":82,"retinol":64},{"date":"2026-07-12","smart":11,"magnesium":81,"retinol":65},{"date":"2026-07-19","smart":12,"magnesium":78,"retinol":58},{"date":"2026-07-26","smart":12,"magnesium":82,"retinol":57},{"date":"2026-08-02","smart":13,"magnesium":92,"retinol":62},{"date":"2026-08-09","smart":12,"magnesium":86,"retinol":60}]},"querySignals":{"smart":{"averageIncrease":1.748153846153846,"breakoutCount":13,"breakoutBonus":6.5,"rawSignal":8.248153846153846,"interpretation":"Many breakout/event-driven terms create a strong emerging-topic signal, but this must be balanced against low baseline interest."},"magnesium":{"averageIncrease":1.0293877551020407,"breakoutCount":1,"breakoutBonus":0.5,"rawSignal":1.5293877551020407,"interpretation":"Fewer breakouts, but rising terms are concentrated around supplement formats and magnesium glycinate—clearer sustained intent."},"retinol":{"averageIncrease":0.8751666666666666,"breakoutCount":7,"breakoutBonus":3.5,"rawSignal":4.375166666666667,"interpretation":"Brand/product and “shot/cream/serum” terms show active consideration; several breakouts indicate new product curiosity."}},"topQueries":{"smart":[{"channel":"Web","rank":1,"query":"meta smart glasses","interest":100,"change":0.7,"intent":"Brand-led interest"},{"channel":"Web","rank":2,"query":"meta glasses","interest":99,"change":0.6,"intent":"Brand-led interest"},{"channel":"Web","rank":3,"query":"smart glasses meta","interest":94,"change":0.6,"intent":"Brand-led interest"},{"channel":"Web","rank":4,"query":"smart glasses india","interest":75,"change":1.1,"intent":"Category / adjacent interest"},{"channel":"Web","rank":5,"query":"smart glasses price","interest":72,"change":0.7,"intent":"Commercial/product consideration"},{"channel":"Image","rank":1,"query":"meta smart glasses","interest":100,"change":1.8,"intent":"Brand-led interest"},{"channel":"Image","rank":2,"query":"meta glasses","interest":100,"change":2,"intent":"Brand-led interest"},{"channel":"Image","rank":3,"query":"ray-ban meta smart glasses","interest":64,"change":2,"intent":"Brand-led interest"},{"channel":"Image","rank":4,"query":"meta ray-ban smart glasses","interest":63,"change":4,"intent":"Brand-led interest"},{"channel":"Image","rank":5,"query":"ai smart glasses","interest":62,"change":0.5,"intent":"Category / adjacent interest"},{"channel":"YouTube","rank":1,"query":"lenskart","interest":100,"change":-0.5,"intent":"Brand-led interest"},{"channel":"YouTube","rank":2,"query":"smart glasses lenskart","interest":100,"change":-0.5,"intent":"Brand-led interest"},{"channel":"YouTube","rank":3,"query":"lenskart glasses","interest":99,"change":-0.5,"intent":"Brand-led interest"},{"channel":"YouTube","rank":4,"query":"lenskart smart glasses","interest":99,"change":-0.5,"intent":"Brand-led interest"},{"channel":"YouTube","rank":5,"query":"phonic smart glasses","interest":74,"change":-0.6,"intent":"Category / adjacent interest"}],"magnesium":[{"channel":"Web","rank":1,"query":"magnesium glycinate","interest":100,"change":1.2,"intent":"Category / adjacent interest"},{"channel":"Web","rank":2,"query":"zinc magnesium","interest":71,"change":0.08,"intent":"Category / adjacent interest"},{"channel":"Web","rank":3,"query":"zinc","interest":70,"change":0.02,"intent":"Category / adjacent interest"},{"channel":"Web","rank":4,"query":"calcium","interest":64,"change":-0.08,"intent":"Category / adjacent interest"},{"channel":"Web","rank":5,"query":"magnesium tablets","interest":57,"change":0.1,"intent":"Commercial/product consideration"},{"channel":"Image","rank":1,"query":"magnesium glycinate","interest":100,"change":0.8,"intent":"Category / adjacent interest"},{"channel":"Image","rank":2,"query":"magnesium tablets","interest":90,"change":-0.1,"intent":"Commercial/product consideration"},{"channel":"Image","rank":3,"query":"calcium","interest":64,"change":-0.3,"intent":"Category / adjacent interest"},{"channel":"Image","rank":4,"query":"magnesium supplement","interest":60,"change":2.5,"intent":"Commercial/product consideration"},{"channel":"Image","rank":5,"query":"magnesium sulphate","interest":59,"change":-0.5,"intent":"Category / adjacent interest"},{"channel":"YouTube","rank":1,"query":"zinc magnesium","interest":100,"change":-0.3,"intent":"Category / adjacent interest"},{"channel":"YouTube","rank":2,"query":"zinc","interest":100,"change":-0.3,"intent":"Category / adjacent interest"},{"channel":"YouTube","rank":3,"query":"calcium","interest":81,"change":-0.3,"intent":"Category / adjacent interest"},{"channel":"YouTube","rank":4,"query":"magnesium glycinate","interest":80,"change":0.7,"intent":"Category / adjacent interest"},{"channel":"YouTube","rank":5,"query":"calcium magnesium","interest":79,"change":-0.3,"intent":"Category / adjacent interest"}],"retinol":[{"channel":"Web","rank":1,"query":"retinol cream","interest":100,"change":-0.1,"intent":"Commercial/product consideration"},{"channel":"Web","rank":2,"query":"retinol serum","interest":75,"change":-0.05,"intent":"Commercial/product consideration"},{"channel":"Web","rank":3,"query":"retinol use","interest":39,"change":-0.01,"intent":"Education / problem-solving"},{"channel":"Web","rank":4,"query":"best retinol","interest":36,"change":0.3,"intent":"Commercial/product consideration"},{"channel":"Web","rank":5,"query":"retinol night cream","interest":22,"change":-0.2,"intent":"Commercial/product consideration"},{"channel":"Image","rank":1,"query":"retinol cream","interest":100,"change":-0.3,"intent":"Commercial/product consideration"},{"channel":"Image","rank":2,"query":"retinol serum","interest":86,"change":0.1,"intent":"Commercial/product consideration"},{"channel":"Image","rank":3,"query":"retinol night cream","interest":23,"change":-0.2,"intent":"Commercial/product consideration"},{"channel":"Image","rank":4,"query":"retinol before and after","interest":14,"change":-0.2,"intent":"Category / adjacent interest"},{"channel":"Image","rank":5,"query":"retinol eye cream","interest":14,"change":0.5,"intent":"Commercial/product consideration"},{"channel":"YouTube","rank":1,"query":"retinol cream","interest":100,"change":0.1,"intent":"Commercial/product consideration"},{"channel":"YouTube","rank":2,"query":"retinol serum","interest":63,"change":-0.08,"intent":"Commercial/product consideration"},{"channel":"YouTube","rank":3,"query":"retinol review","interest":44,"change":0.1,"intent":"Commercial/product consideration"},{"channel":"YouTube","rank":4,"query":"best retinol","interest":36,"change":-0.03,"intent":"Commercial/product consideration"},{"channel":"YouTube","rank":5,"query":"night cream","interest":27,"change":0.03,"intent":"Commercial/product consideration"}]},"growthHighlights":[{"keyword":"Smart Glasses","channel":"Web","query":"smart glasses news","interest":26,"change":19.5,"why":"Emerging search signal; validate whether it is sustained or event-driven before committing budget."},{"keyword":"Smart Glasses","channel":"Web","query":"ai smart glasses price","interest":16,"change":3.5,"why":"Useful evidence of rising intent within the category."},{"keyword":"Smart Glasses","channel":"Image","query":"oakley meta vanguard smart glasses","interest":1,"change":"Breakout","why":"Emerging search signal; validate whether it is sustained or event-driven before committing budget."},{"keyword":"Smart Glasses","channel":"Image","query":"xiaomi smart audio glasses","interest":1,"change":"Breakout","why":"Emerging search signal; validate whether it is sustained or event-driven before committing budget."},{"keyword":"Smart Glasses","channel":"YouTube","query":"smart glasses 2026","interest":10,"change":"Breakout","why":"Emerging search signal; validate whether it is sustained or event-driven before committing budget."},{"keyword":"Smart Glasses","channel":"YouTube","query":"fire lens ai smart glasses","interest":11,"change":"Breakout","why":"Emerging search signal; validate whether it is sustained or event-driven before committing budget."},{"keyword":"Magnesium","channel":"Web","query":"magnesium glycinate supplement","interest":8,"change":1.6,"why":"Useful evidence of rising intent within the category."},{"keyword":"Magnesium","channel":"Web","query":"magnesium glycinate","interest":100,"change":1.2,"why":"Useful evidence of rising intent within the category."},{"keyword":"Magnesium","channel":"Image","query":"magnesium glycinate capsules","interest":12,"change":"Breakout","why":"Emerging search signal; validate whether it is sustained or event-driven before committing budget."},{"keyword":"Magnesium","channel":"Image","query":"magnesium glycinate supplement","interest":16,"change":16,"why":"Emerging search signal; validate whether it is sustained or event-driven before committing budget."},{"keyword":"Magnesium","channel":"YouTube","query":"tata magnesium glycinate","interest":8,"change":4,"why":"Useful evidence of rising intent within the category."},{"keyword":"Magnesium","channel":"YouTube","query":"magnesium metal","interest":17,"change":1.3,"why":"Useful evidence of rising intent within the category."},{"keyword":"Retinol","channel":"Web","query":"product","interest":6,"change":2,"why":"Useful evidence of rising intent within the category."},{"keyword":"Retinol","channel":"Web","query":"retinol shot","interest":10,"change":1.8,"why":"Useful evidence of rising intent within the category."},{"keyword":"Retinol","channel":"Image","query":"olay retinol night cream","interest":2,"change":"Breakout","why":"Emerging search signal; validate whether it is sustained or event-driven before committing budget."},{"keyword":"Retinol","channel":"Image","query":"retinol shot celimax","interest":3,"change":"Breakout","why":"Emerging search signal; validate whether it is sustained or event-driven before committing budget."},{"keyword":"Retinol","channel":"YouTube","query":"celimax retinol","interest":9,"change":6.5,"why":"Emerging search signal; validate whether it is sustained or event-driven before committing budget."},{"keyword":"Retinol","channel":"YouTube","query":"celimax retinol shot","interest":7,"change":6,"why":"Emerging search signal; validate whether it is sustained or event-driven before committing budget."}],"framework":[{"criterion":"Current demand","weight":0.35,"why":"Sustained baseline interest is the strongest evidence of an addressable audience.","smart":12.485526823620225,"magnesium":100,"retinol":58.66460825935932,"rule":"Demand score"},{"criterion":"Recent momentum","weight":0.25,"why":"Measures whether interest is strengthening or weakening; channel growth is capped to control base effects.","smart":63.75224709919921,"magnesium":63.94100792060797,"retinol":63.70959224223861,"rule":"Momentum score"},{"criterion":"Rising-query signal","weight":0.15,"why":"Captures emerging product, brand and intent themes not visible in the average alone.","smart":100,"magnesium":18.542182694800264,"retinol":53.044193261584574,"rule":"Query score"},{"criterion":"Channel breadth","weight":0.15,"why":"Demand appearing in multiple search modes is more robust than a single-channel spike.","smart":33.33333333333333,"magnesium":100,"retinol":100,"rule":"Breadth score"},{"criterion":"Stability","weight":0.1,"why":"Lower volatility increases confidence that demand is repeatable rather than event-driven.","smart":100,"magnesium":100,"retinol":100,"rule":"Stability score"}],"contributions":{"smart":[4.369934388267079,15.938061774799802,15,5,10],"magnesium":[35,15.985251980151993,2.7813274042200393,15,10],"retinol":[20.53261289077576,15.927398060559652,7.956628989237686,15,10]},"tradeoffs":{"smart":{"for":"Rising AI/brand/news queries and a sharp Image Search lift suggest an emerging market and high curiosity.","against":"Average Web and Image interest remain low, YouTube recent momentum is down, and volatility is high.","decision":"Do not equate “breakout” with mass demand. Use low-cost pilots and event-triggered content; wait for stronger sustained baseline evidence before a large commitment."},"magnesium":{"for":"Highest average interest, positive momentum in Web/Image/YouTube, lower volatility and clear supplement/glycinate intent.","against":"Trends cannot prove willingness to pay, margins, compliance viability or competitive whitespace.","decision":"Strongest near-term candidate, but commercial validation should test product differentiation, trust and conversion rather than assuming search demand equals sales."},"retinol":{"for":"High YouTube interest, growing Image Search and product/review-oriented query intent create strong content-commerce potential.","against":"Web momentum is flat/slightly negative and recent YouTube demand is softer; the space appears more mature and brand-heavy.","decision":"Pursue selectively with differentiated education/visual proof and beginner-safe positioning; avoid undifferentiated broad-market spend."}},"strategies":{"magnesium":{"keyword":"Magnesium","role":"Priority","opportunity":"Broad, sustained demand with supplement/glycinate intent.","actions":"Validate a differentiated proposition around high-intent themes such as glycinate, supplements and use-case education. Build Web + YouTube content first, then test landing-page conversion or partner demand.","measure":"Search-to-click rate, qualified leads/conversion, cost per acquisition, repeat interest by query cluster.","signal":"GO if demand converts at acceptable economics and trust/compliance requirements can be met."},"retinol":{"keyword":"Retinol","role":"Selective growth","opportunity":"Education + product discovery, especially on YouTube and Image Search.","actions":"Create beginner/usage/review content, product-comparison pages and visual proof. Segment by “cream”, “serum”, “review”, “how to use” and brand-related intent rather than broad generic messaging.","measure":"Video completion, branded/non-branded search growth, product-page conversion, repeat engagement.","signal":"GO selectively where content + product differentiation outperforms generic category competition."},"smart":{"keyword":"Smart Glasses","role":"Emerging / watchlist","opportunity":"AI/brand/news curiosity and event-driven demand.","actions":"Use small pilots around launches, price, reviews and AI-use cases. Track whether Web and YouTube baselines rise after events instead of only watching breakout terms. Avoid large fixed commitments from one Image/Search spike.","measure":"Sustained 8–12 week baseline, repeat non-news queries, price/review intent, channel breadth.","signal":"SCALE only if baseline demand broadens and persists beyond launch/news windows."}},"roadmap":[{"timing":"0–30 days","purpose":"Validate intent","magnesium":"Group queries into supplement/glycinate/use-case clusters; create 2–3 landing/content concepts.","retinol":"Group queries into cream/serum/review/how-to clusters; plan visual/video content.","smart":"Monitor launch/news/price/review clusters; define a small pilot audience.","checkpoint":"Confirm which query clusters are sustained and commercially relevant."},{"timing":"31–60 days","purpose":"Run market tests","magnesium":"Test content + conversion paths; compare high-intent query clusters.","retinol":"Test educational vs product-led content and track engagement to conversion.","smart":"Run low-budget content/lead tests around strong events or product releases.","checkpoint":"Compare conversion/engagement, not Trends alone."},{"timing":"61–90 days","purpose":"Decide scale","magnesium":"Scale winning proposition if economics and trust/compliance checks pass.","retinol":"Scale only differentiated segments with proven response.","smart":"Scale only if interest stays elevated after the event window and broadens across channels.","checkpoint":"Re-rank using fresh trend data plus conversion evidence."}],"limitations":["Google Trends is a relative-interest index; it does not directly measure sales, revenue, market size or conversion.","Extremely high percentage growth can come from a very small starting base (especially Smart Glasses in Image Search), so momentum must be read alongside the absolute index.","Top/rising queries explain intent and emerging topics but can be temporarily influenced by brand launches, news or campaigns.","No demographic, price, competition, profitability or purchase-conversion data is included; those should be validated before a final commercial launch."],"additionalEvidence":[{"category":"Commercial","detail":"Price points, conversion rate, willingness to pay, gross margin and competitor intensity."},{"category":"Customer","detail":"Demographics, needs, barriers, trust factors and repeat-purchase/usage behavior."},{"category":"Channel","detail":"Search ad CPC, content competition, marketplace demand and retailer/partner feedback."},{"category":"Risk","detail":"Category-specific safety/regulatory requirements and reputational risk."},{"category":"Validation","detail":"A/B test results or small pilot sales/lead data to connect search interest with real outcomes."}],"finalRecommendation":"Prioritize MAGNESIUM for near-term market validation because it combines the highest sustained cross-channel interest with positive recent momentum and lower volatility. Use RETINOL as the second opportunity, especially for education, review and visual content, but compete selectively because the pattern looks more mature and channel-dependent. Treat SMART GLASSES as a smaller, higher-uncertainty emerging bet: test cheaply around launch/news moments and re-evaluate when baseline Web and YouTube demand strengthens.","conclusion":"The evidence supports Magnesium as the best near-term market-research priority in India because its interest is large, broad, positive in recent periods and comparatively stable. Retinol is a credible second opportunity with strong visual/video and product-education intent, but should be targeted rather than treated as an uncontested mass-market opening. Smart Glasses shows the strongest emerging-query excitement but the weakest sustained baseline; therefore the decision-quality choice is to preserve upside through pilots while avoiding premature scale. This ranking explicitly trades off upside against evidence strength and protects the decision from low-base spikes."};
+
+    const KEYS = ["smart", "magnesium", "retinol"];
+    const COLORS = { smart: "#5ba6ff", magnesium: "#7ee7bd", retinol: "#ff7fa5" };
+    const LABELS = { smart: "Smart Glasses", magnesium: "Magnesium", retinol: "Retinol" };
+    const SEGMENTS = [
+      ["Current demand", "#55dff7"],
+      ["Recent momentum", "#a78bfa"],
+      ["Rising-query signal", "#ff9d4d"],
+      ["Channel breadth", "#7ee7bd"],
+      ["Stability", "#9aa8bc"],
+    ];
+
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+    const esc = (value) => String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char]);
+    const one = (value) => Number(value).toFixed(1);
+    const pct = (value, signed = false) => `${signed && value > 0 ? "+" : ""}${(Number(value) * 100).toFixed(1)}%`;
+    const formatChange = (value) => typeof value === "string" ? value : pct(value, true);
+    const keywordStyle = (key) => `--keyword-color:${COLORS[key]}`;
+
+    $("#objectiveText").textContent = DATA.meta.objective;
+    $("#finalRecommendation").textContent = DATA.finalRecommendation;
+    $("#processNarrative").textContent = DATA.meta.processNarrative;
+    $("#decisionPrinciple").textContent = DATA.meta.decisionPrinciple;
+    $("#evidencePrinciple").textContent = DATA.meta.evidencePrinciple;
+    $("#conclusionText").textContent = DATA.conclusion;
+    $("#sourceNote").textContent = `${DATA.meta.source} Analysis period: ${DATA.meta.period}.`;
+
+    function renderPhases(activeIndex = 0) {
+      $("#phaseTabs").innerHTML = DATA.phases.map((phase, index) => `<button class="phase-tab ${index === activeIndex ? "active" : ""}" role="tab" aria-selected="${index === activeIndex}" data-phase="${index}">${String(phase.number).padStart(2, "0")}</button>`).join("");
+      const phase = DATA.phases[activeIndex];
+      $("#phaseDetail").innerHTML = `<div class="phase-number">${String(phase.number).padStart(2, "0")}</div><h3>${esc(phase.title)}</h3><p>${esc(phase.description)}</p><span class="assessment-tag">${esc(phase.assessment)}</span>`;
+      $$("[data-phase]").forEach((button) => button.addEventListener("click", () => renderPhases(Number(button.dataset.phase))));
+    }
+
+    function renderDecision() {
+      const sorted = KEYS.slice().sort((a, b) => DATA.decisions[a].rank - DATA.decisions[b].rank);
+      $("#decisionPodium").innerHTML = sorted.map((key, index) => {
+        const item = DATA.decisions[key];
+        return `<article class="panel rank-card reveal ${item.rank === 1 ? "winner" : ""}" style="${keywordStyle(key)};--delay:${index * 90}ms"><div class="rank-top"><div class="rank-badge">#${item.rank}</div><div class="score-ring" style="--score:${item.final}"><span data-counter="${item.final}" data-decimals="1">0</span></div></div><h3>${esc(item.keyword)}</h3><p>${esc(item.interpretation)}</p><div class="decision">${esc(item.decision)} · ${esc(item.priority)}</div></article>`;
+      }).join("");
+    }
+
+    let trendChannel = "web";
+    const visibleTrendKeys = new Set(KEYS);
+
+    function renderLegend() {
+      $("#trendLegend").innerHTML = KEYS.map((key) => `<button class="legend-btn" data-trend-key="${key}" aria-pressed="${visibleTrendKeys.has(key)}" style="--c:${COLORS[key]}"><i></i>${esc(LABELS[key])}</button>`).join("");
+      $$("[data-trend-key]").forEach((button) => button.addEventListener("click", () => {
+        const key = button.dataset.trendKey;
+        if (visibleTrendKeys.has(key) && visibleTrendKeys.size > 1) visibleTrendKeys.delete(key); else visibleTrendKeys.add(key);
+        renderLegend();
+        drawTrendChart();
+      }));
+    }
+
+    function renderTrendMetrics() {
+      const channelName = { web: "Web", image: "Image", youtube: "YouTube" }[trendChannel];
+      $("#trendMetrics").innerHTML = KEYS.map((key, index) => {
+        const metric = DATA.channelsByKeyword[key].find((item) => item.channel === channelName);
+        const date = new Date(`${metric.peakDate}T00:00:00Z`).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
+        return `<article class="panel metric-card reveal" style="${keywordStyle(key)};--delay:${index * 80}ms"><div class="metric-head"><strong>${esc(LABELS[key])}</strong><i></i></div><div class="metric-value">${one(metric.average)}</div><div class="metric-meta">Average · ${pct(metric.momentum, true)} momentum<br>Peak ${metric.peakIndex} · ${date}</div></article>`;
+      }).join("");
+    }
+
+    function drawTrendChart() {
+      const svg = $("#trendChart");
+      const rows = DATA.trends[trendChannel];
+      const W = 1000, H = 430, left = 58, right = 24, top = 30, bottom = 56;
+      const x = (index) => left + (index / (rows.length - 1)) * (W - left - right);
+      const y = (value) => top + (1 - value / 100) * (H - top - bottom);
+      const pathFor = (key) => rows.map((row, index) => `${index ? "L" : "M"}${x(index).toFixed(2)},${y(row[key]).toFixed(2)}`).join(" ");
+      const grid = [0, 25, 50, 75, 100].map((value) => `<g><line x1="${left}" y1="${y(value)}" x2="${W - right}" y2="${y(value)}" stroke="currentColor" opacity=".09"/><text x="${left - 14}" y="${y(value) + 4}" text-anchor="end" fill="currentColor" opacity=".45" font-size="18">${value}</text></g>`).join("");
+      const tickIndices = [0, 13, 26, 39, 52];
+      const ticks = tickIndices.map((index) => {
+        const date = new Date(`${rows[index].date}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "2-digit", timeZone: "UTC" });
+        return `<text x="${x(index)}" y="${H - 18}" text-anchor="middle" fill="currentColor" opacity=".48" font-size="18">${date}</text>`;
+      }).join("");
+      const paths = KEYS.filter((key) => visibleTrendKeys.has(key)).map((key) => `<path d="${pathFor(key)}" fill="none" stroke="${COLORS[key]}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" class="trend-path"/><circle cx="${x(rows.length - 1)}" cy="${y(rows.at(-1)[key])}" r="5" fill="${COLORS[key]}"/>`).join("");
+      svg.innerHTML = `<defs><filter id="glow"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${grid}<line x1="${x(13)}" y1="${top}" x2="${x(13)}" y2="${H-bottom}" stroke="currentColor" opacity=".1" stroke-dasharray="5 8"/><line x1="${x(40)}" y1="${top}" x2="${x(40)}" y2="${H-bottom}" stroke="currentColor" opacity=".1" stroke-dasharray="5 8"/>${paths}${ticks}<g id="hoverGroup" opacity="0"><line id="hoverLine" y1="${top}" y2="${H-bottom}" stroke="currentColor" opacity=".35" stroke-dasharray="4 6"/>${KEYS.map((key) => `<circle id="hover-${key}" r="7" fill="${COLORS[key]}" stroke="var(--panel-solid)" stroke-width="3"/>`).join("")}</g><rect id="chartHit" x="${left}" y="${top}" width="${W-left-right}" height="${H-top-bottom}" fill="transparent"/>`;
+      requestAnimationFrame(() => $$(".trend-path", svg).forEach((path, index) => { path.animate([{ strokeDasharray: "0 1", opacity: 0 }, { strokeDasharray: "1 0", opacity: 1 }], { duration: 850 + index * 180, easing: "cubic-bezier(.2,.75,.2,1)", fill: "both" }); }));
+
+      const hit = $("#chartHit", svg);
+      const tooltip = $("#chartTooltip");
+      const update = (event) => {
+        const rect = svg.getBoundingClientRect();
+        const px = (event.clientX - rect.left) / rect.width * W;
+        const index = Math.max(0, Math.min(rows.length - 1, Math.round((px - left) / (W - left - right) * (rows.length - 1))));
+        const row = rows[index];
+        const hx = x(index);
+        $("#hoverGroup", svg).setAttribute("opacity", "1");
+        $("#hoverLine", svg).setAttribute("x1", hx); $("#hoverLine", svg).setAttribute("x2", hx);
+        KEYS.forEach((key) => { const dot = $(`#hover-${key}`, svg); dot.setAttribute("cx", hx); dot.setAttribute("cy", y(row[key])); dot.setAttribute("opacity", visibleTrendKeys.has(key) ? "1" : "0"); });
+        const date = new Date(`${row.date}T00:00:00Z`).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
+        tooltip.innerHTML = `<strong>${date}</strong>${KEYS.filter((key) => visibleTrendKeys.has(key)).map((key) => `<div class="tip-row"><span style="color:${COLORS[key]}">${LABELS[key]}</span><b>${row[key]}</b></div>`).join("")}`;
+        tooltip.classList.add("visible");
+        tooltip.style.left = `${Math.min(rect.width - 190, Math.max(8, event.clientX - rect.left))}px`;
+        tooltip.style.top = `${Math.min(rect.height - 50, Math.max(70, event.clientY - rect.top))}px`;
+      };
+      hit.addEventListener("pointermove", update);
+      hit.addEventListener("pointerdown", update);
+      hit.addEventListener("pointerleave", () => { $("#hoverGroup", svg).setAttribute("opacity", "0"); tooltip.classList.remove("visible"); });
+      $("#chartTitle").textContent = `${{ web: "Web Search", image: "Image Search", youtube: "YouTube Search" }[trendChannel]} · weekly interest`;
+      renderTrendMetrics();
+    }
+
+    function renderQueryKeywordTabs(activeKey = "smart") {
+      $("#queryKeywordTabs").innerHTML = KEYS.map((key) => `<button class="pill-tab ${key === activeKey ? "active" : ""}" data-query-key="${key}" data-key="${key}" role="tab" aria-selected="${key === activeKey}">${esc(LABELS[key])}</button>`).join("");
+      $$("[data-query-key]").forEach((button) => button.addEventListener("click", () => { activeQueryKey = button.dataset.queryKey; renderQueryKeywordTabs(activeQueryKey); renderQueries(); }));
+    }
+
+    let activeQueryKey = "smart";
+    let activeQueryChannel = "All";
+    function renderQueries() {
+      const signal = DATA.querySignals[activeQueryKey];
+      const color = COLORS[activeQueryKey];
+      $("#querySignal").style.setProperty("--query-color", color);
+      $("#querySignal").innerHTML = `<div class="eyebrow">Rising-query signal</div><div class="signal-figure">${one(signal.rawSignal)}<span>Raw signal before normalization</span></div><p>${esc(signal.interpretation)}</p><div class="signal-stats"><div><span>Avg positive increase</span><strong>${pct(signal.averageIncrease)}</strong></div><div><span>Breakouts</span><strong>${signal.breakoutCount}</strong></div></div>`;
+      const rows = DATA.topQueries[activeQueryKey].filter((row) => activeQueryChannel === "All" || row.channel === activeQueryChannel);
+      $("#queryGrid").style.setProperty("--query-color", color);
+      $("#queryGrid").innerHTML = rows.map((row) => `<article class="panel query-card" style="--interest:${row.interest / 100}"><div class="query-card-top"><span>${esc(row.channel)} · #${row.rank}</span><span class="change">${esc(formatChange(row.change))}</span></div><h3>${esc(row.query)}</h3><div class="query-intent">${esc(row.intent)} · interest ${row.interest}</div></article>`).join("");
+      const highlights = DATA.growthHighlights.filter((row) => row.keyword === LABELS[activeQueryKey]);
+      $("#growthStrip").style.setProperty("--query-color", color);
+      $("#growthStrip").innerHTML = highlights.map((row) => `<article class="growth-card"><span>${esc(row.channel)} · interest ${row.interest}</span><strong>${esc(row.query)}</strong><b>${esc(formatChange(row.change))}</b></article>`).join("");
+    }
+
+    function renderModel() {
+      $("#criteriaList").innerHTML = DATA.framework.map((item) => `<div class="criterion"><div class="criterion-top"><strong>${esc(item.criterion)}</strong><span>${Math.round(item.weight * 100)}%</span></div><p>${esc(item.why)}</p></div>`).join("");
+      const ordered = KEYS.slice().sort((a, b) => DATA.decisions[b].final - DATA.decisions[a].final);
+      $("#scoreBars").innerHTML = ordered.map((key) => `<div class="score-row" style="${keywordStyle(key)}"><div class="score-row-head"><strong>${esc(LABELS[key])}</strong><b>${one(DATA.decisions[key].final)}</b></div><div class="stack">${DATA.contributions[key].map((value, index) => `<span style="--value:${value};--segment:${SEGMENTS[index][1]}" title="${esc(SEGMENTS[index][0])}: ${one(value)} points"></span>`).join("")}</div></div>`).join("");
+      $("#stackLegend").innerHTML = SEGMENTS.map(([label, color]) => `<span style="--segment:${color}"><i></i>${esc(label)}</span>`).join("");
+    }
+
+    function renderTradeoffs() {
+      $("#tradeGrid").innerHTML = KEYS.map((key, index) => { const item = DATA.tradeoffs[key]; return `<article class="panel trade-card reveal" style="${keywordStyle(key)};--delay:${index * 100}ms"><div class="rank-badge">#${DATA.decisions[key].rank}</div><h3>${esc(LABELS[key])}</h3><div class="trade-block"><div class="trade-label"><i style="background:var(--magnesium)"></i>Evidence for</div><p>${esc(item.for)}</p></div><div class="trade-block"><div class="trade-label"><i style="background:var(--retinol)"></i>Evidence against</div><p>${esc(item.against)}</p></div><div class="trade-block decision"><div class="trade-label"><i style="background:var(--keyword-color)"></i>Decision</div><p>${esc(item.decision)}</p></div></article>`; }).join("");
+    }
+
+    let activeStrategy = "magnesium";
+    function renderStrategy() {
+      $("#strategyTabs").innerHTML = ["magnesium", "retinol", "smart"].map((key) => `<button class="strategy-tab ${key === activeStrategy ? "active" : ""}" data-strategy="${key}" role="tab" aria-selected="${key === activeStrategy}" style="${keywordStyle(key)}"><span>${esc(DATA.strategies[key].role)}</span><strong>${esc(LABELS[key])}</strong></button>`).join("");
+      const item = DATA.strategies[activeStrategy];
+      const detail = $("#strategyDetail");
+      detail.style.setProperty("--keyword-color", COLORS[activeStrategy]);
+      detail.innerHTML = `<div class="strategy-head"><div><div class="eyebrow">Recommended posture</div><h3>${esc(item.keyword)}</h3></div><span class="role-pill">${esc(item.role)}</span></div><p class="opportunity">${esc(item.opportunity)}</p><div class="strategy-columns"><div class="strategy-box"><span>Recommended actions</span><p>${esc(item.actions)}</p></div><div class="strategy-box"><span>What to measure</span><p>${esc(item.measure)}</p></div><div class="strategy-box go-signal"><span>Go / no-go signal</span><p>${esc(item.signal)}</p></div></div>`;
+      $$("[data-strategy]").forEach((button) => button.addEventListener("click", () => { activeStrategy = button.dataset.strategy; renderStrategy(); }));
+    }
+
+    function renderRoadmap() {
+      const phaseColors = ["#55dff7", "#a78bfa", "#ff7fa5"];
+      $("#roadmapLine").innerHTML = DATA.roadmap.map((phase, index) => `<article class="panel road-card reveal" style="--phase-color:${phaseColors[index]};--delay:${index * 100}ms"><div class="road-number">${String(index + 1).padStart(2, "0")}</div><h3>${esc(phase.timing)} · ${esc(phase.purpose)}</h3><p>${esc(phase.checkpoint)}</p><div class="road-actions"><div class="road-action" style="${keywordStyle("magnesium")}"><strong>Magnesium</strong><span>${esc(phase.magnesium)}</span></div><div class="road-action" style="${keywordStyle("retinol")}"><strong>Retinol</strong><span>${esc(phase.retinol)}</span></div><div class="road-action" style="${keywordStyle("smart")}"><strong>Smart Glasses</strong><span>${esc(phase.smart)}</span></div></div><div class="checkpoint">Checkpoint → ${esc(phase.checkpoint)}</div></article>`).join("");
+    }
+
+    function renderMethod() {
+      $("#limitationsList").innerHTML = DATA.limitations.map((item, index) => `<div class="limit"><b>${String(index + 1).padStart(2, "0")}</b><p>${esc(item)}</p></div>`).join("");
+      $("#additionalEvidence").innerHTML = DATA.additionalEvidence.map((item) => `<div class="evidence-item"><strong>${esc(item.category)}</strong><p>${esc(item.detail)}</p></div>`).join("");
+    }
+
+    function renderClose() {
+      $("#postures").innerHTML = ["magnesium", "retinol", "smart"].map((key) => `<div class="posture" style="${keywordStyle(key)}"><div class="rank">#${DATA.decisions[key].rank}</div><div><strong>${esc(LABELS[key])}</strong><span>${esc(DATA.decisions[key].decision)}</span></div></div>`).join("");
+    }
+
+    function initControls() {
+      $$("[data-channel]").forEach((button) => button.addEventListener("click", () => {
+        trendChannel = button.dataset.channel;
+        $$("[data-channel]").forEach((item) => { item.classList.toggle("active", item === button); item.setAttribute("aria-selected", item === button); });
+        drawTrendChart();
+      }));
+      $$("[data-query-channel]").forEach((button) => button.addEventListener("click", () => {
+        activeQueryChannel = button.dataset.queryChannel;
+        $$("[data-query-channel]").forEach((item) => item.classList.toggle("active", item === button));
+        renderQueries();
+      }));
+      $$(".nav-dot").forEach((button) => button.addEventListener("click", () => document.getElementById(button.dataset.target).scrollIntoView({ behavior: "smooth" })));
+      $("#themeToggle").addEventListener("click", () => document.body.classList.toggle("light"));
+      $("#fullscreenToggle").addEventListener("click", async () => { if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.(); else await document.exitFullscreen?.(); });
+    }
+
+    function animateCounter(element) {
+      if (element.dataset.animated) return;
+      element.dataset.animated = "true";
+      const end = Number(element.dataset.counter);
+      const decimals = Number(element.dataset.decimals || 0);
+      const start = performance.now();
+      const duration = 1100;
+      const step = (now) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        element.textContent = (end * eased).toFixed(decimals);
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    function initScrollStory() {
+      const scenes = $$(".scene");
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          document.body.style.setProperty("--scene-hue", entry.target.dataset.hue);
+          $$(".nav-dot").forEach((button) => button.classList.toggle("active", button.dataset.target === entry.target.id));
+          $$(`[data-counter]`, entry.target).forEach(animateCounter);
+        });
+      }, { threshold: .12, rootMargin: "-8% 0px -10%" });
+      scenes.forEach((scene) => observer.observe(scene));
+      const updateProgress = () => {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        $("#progressBar").style.width = `${max > 0 ? scrollY / max * 100 : 0}%`;
+      };
+      addEventListener("scroll", updateProgress, { passive: true });
+      updateProgress();
+      addEventListener("pointermove", (event) => { document.body.style.setProperty("--mx", `${event.clientX}px`); document.body.style.setProperty("--my", `${event.clientY}px`); }, { passive: true });
+      addEventListener("keydown", (event) => {
+        if (!["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End"].includes(event.key) || ["BUTTON", "INPUT"].includes(document.activeElement?.tagName)) return;
+        const active = $$(".nav-dot").findIndex((button) => button.classList.contains("active"));
+        let target = active;
+        if (["ArrowDown", "PageDown"].includes(event.key)) target = Math.min(scenes.length - 1, active + 1);
+        if (["ArrowUp", "PageUp"].includes(event.key)) target = Math.max(0, active - 1);
+        if (event.key === "Home") target = 0;
+        if (event.key === "End") target = scenes.length - 1;
+        if (target !== active) { event.preventDefault(); scenes[target].scrollIntoView({ behavior: "smooth" }); }
+      });
+    }
+
+    renderPhases();
+    renderDecision();
+    renderLegend();
+    drawTrendChart();
+    renderQueryKeywordTabs();
+    renderQueries();
+    renderModel();
+    renderTradeoffs();
+    renderStrategy();
+    renderRoadmap();
+    renderMethod();
+    renderClose();
+    initControls();
+    initScrollStory();
+  </script>
+</body>
+</html>
